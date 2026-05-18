@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Продвинутый тест по звукорежиссуре</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: radial-gradient(circle at top right, #1e1b4b, #020617);
+            color: #f8fafc;
+            min-height: 100vh;
+        }
+        .glass-panel {
+            background: rgba(30, 41, 59, 0.6);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+        .option-btn {
+            transition: all 0.2s ease;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .option-btn:hover {
+            border-color: rgba(56, 189, 248, 0.5);
+            background: rgba(56, 189, 248, 0.05);
+        }
+        .option-btn.selected {
+            border-color: #38bdf8;
+            background: rgba(56, 189, 248, 0.15);
+            box-shadow: 0 0 15px rgba(56, 189, 248, 0.2);
+        }
+        .custom-select {
+            appearance: none;
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right 1rem center;
+            background-size: 1em;
+        }
+        /* Стилизация скроллбара */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #0f172a; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #475569; }
+    </style>
+</head>
+<body class="flex items-center justify-center p-4 py-12">
+
+    <div class="w-full max-w-4xl glass-panel rounded-3xl p-8 md:p-12 relative overflow-hidden">
+        
+        <!-- Декоративные элементы -->
+        <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-cyan-500 via-blue-500 to-fuchsia-500"></div>
+        <div class="absolute -top-32 -right-32 w-64 h-64 bg-cyan-500 rounded-full mix-blend-multiply filter blur-[128px] opacity-40"></div>
+        <div class="absolute -bottom-32 -left-32 w-64 h-64 bg-fuchsia-500 rounded-full mix-blend-multiply filter blur-[128px] opacity-40"></div>
+
+        <!-- Start Screen -->
+        <div id="start-screen" class="text-center relative z-10">
+            <div class="w-24 h-24 mx-auto bg-slate-800/80 rounded-2xl flex items-center justify-center border border-slate-700 mb-8 shadow-lg shadow-cyan-500/10 rotate-3 transition-transform hover:rotate-0">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 text-cyan-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3" />
+                </svg>
+            </div>
+            <h1 class="text-4xl md:text-5xl font-bold mb-4 bg-clip-text text-transparent bg-gradient-to-r from-cyan-400 to-blue-500 tracking-tight">
+                PRO Sound Design
+            </h1>
+            <p class="text-slate-300 mb-10 max-w-lg mx-auto text-lg">
+                Масштабный экзамен по звукорежиссуре: 90 вопросов по физике звука, обработке и творческим задачам.
+            </p>
+
+            <div class="max-w-sm mx-auto mb-10 text-left">
+                <label for="student-fio" class="block text-sm font-medium text-slate-400 mb-2 uppercase tracking-wider">Идентификация студента</label>
+                <input type="text" id="student-fio" placeholder="Фамилия Имя" class="w-full bg-slate-900/50 border border-slate-600 rounded-xl px-5 py-4 text-white focus:outline-none focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 transition-colors shadow-inner text-lg">
+                <p id="fio-error" class="text-rose-400 text-sm mt-2 hidden flex items-center mt-2">
+                    <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    Пожалуйста, представьтесь перед стартом.
+                </p>
+            </div>
+
+            <button id="start-btn" class="bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-bold py-4 px-10 rounded-xl transition-all shadow-lg shadow-blue-500/25 flex items-center mx-auto text-lg transform hover:-translate-y-1">
+                <span>Начать экзамен</span>
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 ml-2" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd" />
+                </svg>
+            </button>
+        </div>
+
+        <!-- Quiz Screen -->
+        <div id="quiz-screen" class="hidden relative z-10 flex flex-col h-full min-h-[500px]">
+            <!-- Header -->
+            <div class="flex justify-between items-end mb-6">
+                <div>
+                    <span id="block-indicator" class="text-xs font-bold text-cyan-400 uppercase tracking-widest bg-cyan-400/10 px-3 py-1 rounded-full border border-cyan-400/20">БЛОК 1</span>
+                    <h2 class="text-xl font-medium text-slate-300 mt-3">Вопрос <span id="current-q-num" class="text-white font-bold text-2xl">1</span> <span class="text-slate-500">из 90</span></h2>
+                </div>
+            </div>
+
+            <!-- Progress Bar -->
+            <div class="w-full bg-slate-800 rounded-full h-2.5 mb-8 border border-slate-700 overflow-hidden">
+                <div id="progress-bar" class="bg-gradient-to-r from-cyan-400 to-blue-500 h-2.5 rounded-full transition-all duration-300 ease-out" style="width: 0%"></div>
+            </div>
+
+            <!-- Question Area -->
+            <div class="flex-grow">
+                <p id="question-text" class="text-xl md:text-2xl font-semibold mb-2 leading-tight"></p>
+                <p id="question-hint" class="text-sm text-cyan-400 mb-8 opacity-80"></p>
+                <div id="options-container" class="space-y-3 mb-8">
+                    <!-- Опции генерируются динамически -->
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <div class="mt-auto pt-6 border-t border-slate-700/50 flex justify-end">
+                <button id="next-btn" class="bg-slate-700 text-slate-400 cursor-not-allowed font-medium py-3 px-8 rounded-xl transition-all border border-slate-600 flex items-center" disabled>
+                    <span id="next-btn-text">Далее</span>
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 ml-2" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M12.293 5.293a1 1 0 011.414 0l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-2.293-2.293a1 1 0 010-1.414z" clip-rule="evenodd" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Result Screen -->
+        <div id="result-screen" class="hidden text-center relative z-10">
+            <div class="w-24 h-24 mx-auto bg-slate-800 rounded-full flex items-center justify-center border-4 border-slate-700 mb-6">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z" />
+                </svg>
+            </div>
+            
+            <h2 class="text-3xl md:text-4xl font-bold mb-2">Экзамен завершен</h2>
+            <p id="result-message" class="text-slate-400 mb-8 text-lg"></p>
+
+            <div class="grid grid-cols-2 gap-4 mb-8 text-left">
+                <div class="bg-slate-800/50 rounded-2xl p-5 border border-slate-700/50">
+                    <p class="text-slate-400 text-sm uppercase tracking-wider mb-1">Итоговый балл</p>
+                    <p class="text-3xl font-bold text-cyan-400"><span id="final-score">0</span><span class="text-slate-500 text-lg">/150</span></p>
+                </div>
+                <div class="bg-slate-800/50 rounded-2xl p-5 border border-slate-700/50">
+                    <p class="text-slate-400 text-sm uppercase tracking-wider mb-1">Успеваемость</p>
+                    <p id="percentage-count" class="text-3xl font-bold text-blue-400">0%</p>
+                </div>
+            </div>
+
+            <div class="bg-slate-900/50 rounded-2xl p-6 mb-8 border border-slate-700 text-left">
+                <h3 class="font-semibold text-xl mb-2 text-white">Экспорт результатов</h3>
+                <p class="text-sm text-slate-400 mb-5">Подробный отчет по студенту <span id="display-student-name" class="font-bold text-slate-200"></span> будет отправлен преподавателю.</p>
+                <button id="send-email-btn" class="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-semibold py-3 px-6 rounded-xl transition-all shadow-lg shadow-indigo-500/20 disabled:opacity-50 disabled:cursor-not-allowed">
+                    Отправить отчет на flaytukey@gmail.com
+                </button>
+                <p id="email-status" class="text-sm mt-4 hidden text-center"></p>
+            </div>
+
+            <button id="restart-btn" class="text-slate-400 hover:text-white transition-colors underline decoration-slate-600 hover:decoration-slate-400 underline-offset-4">
+                Пройти экзамен заново
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // База данных вопросов (все 90 штук)
+        // t: 's' (single), 'm' (multiple), 'd' (drag/match)
+        const quizData = [
+            // --- БЛОК 1 ---
+            { t: 's', q: "Что происходит с высотой звука, если увеличить частоту колебаний?", o: ["Звук становится громче", "Звук становится выше", "Звук становится длиннее", "Звук меняет тембр"], c: 1, b: 1 },
+            { t: 's', q: "За что в первую очередь отвечает амплитуда звуковой волны?", o: ["За высоту тона", "За громкость", "За направление источника", "За окраску тембра"], c: 1, b: 1 },
+            { t: 's', q: "Какая характеристика звука позволяет отличить ноту «до» на фортепиано от той же ноты на гитаре?", o: ["Громкость", "Высота", "Тембр", "Длительность"], c: 2, b: 1 },
+            { t: 's', q: "Эффект изменения высоты звука при движении источника относительно слушателя называется:", o: ["Реверберация", "Эффект Доплера", "Интерференция", "Дифракция"], c: 1, b: 1 },
+            { t: 's', q: "Как называются частоты, кратные основному тону, придающие звуку окраску?", o: ["Форманты", "Гармоники (обертоны)", "Шумы", "Резонансы"], c: 1, b: 1 },
+            { t: 's', q: "Если два одинаковых звука приходят одновременно в противофазе, что произойдёт?", o: ["Громкость удвоится", "Звук станет тише или пропадёт", "Появится эхо", "Изменится высота"], c: 1, b: 1 },
+            { t: 's', q: "Какая частота примерно является нижней границей слышимого диапазона человека?", o: ["2 Гц", "20 Гц", "200 Гц", "2000 Гц"], c: 1, b: 1 },
+            { t: 's', q: "Для создания резкого, ударного звука важнее всего быстрое нарастание громкости. Какой параметр огибающей за это отвечает?", o: ["Decay (спад)", "Sustain (поддержка)", "Release (затухание)", "Attack (атака)"], c: 3, b: 1 },
+            { t: 's', q: "Реверберация — это:", o: ["Одиночное эхо", "Многократные отражения звука, создающие ощущение помещения", "Эффект «дрожащего» звука", "Искусственное усиление низких частот"], c: 1, b: 1 },
+            { t: 's', q: "Какая единица измерения уровня звукового давления?", o: ["Герц", "Фон", "Децибел", "Паскаль"], c: 2, b: 1 },
+            { t: 's', q: "Какой тип волны представляет собой звук в воздухе?", o: ["Поперечная", "Продольная", "Поверхностная", "Электромагнитная"], c: 1, b: 1 },
+            { t: 's', q: "Какой параметр компрессора определяет уровень, выше которого начинается сжатие?", o: ["Ratio", "Threshold", "Attack", "Release"], c: 1, b: 1 },
+            { t: 's', q: "Какой эффект добавляет звуку чёткие повторения, похожие на эхо?", o: ["Ревербератор", "Дилей", "Хорус", "Фленджер"], c: 1, b: 1 },
+            { t: 's', q: "Фильтр высоких частот (High-Pass) …", o: ["Убирает низкие частоты, пропускает высокие", "Убирает высокие частоты, пропускает низкие", "Усиливает только средние частоты", "Создаёт эхо"], c: 0, b: 1 },
+            { t: 's', q: "Какой эффект делает голос «роботизированным», модулируя его амплитуду негармоническим сигналом?", o: ["Дилей", "Кольцевая модуляция", "Компрессор", "Эквалайзер"], c: 1, b: 1 },
+            { t: 's', q: "Какое устройство используется для автоматического выравнивания громкости, делая тихие звуки громче, а громкие тише?", o: ["Эквалайзер", "Компрессор", "Ревербератор", "Дилей"], c: 1, b: 1 },
+            { t: 's', q: "Что произойдёт со звуком, если применить фильтр низких частот (Low-Pass)?", o: ["Станет глухим, исчезнут высокие частоты", "Станет очень ярким и резким", "Появится эхо", "Изменится его высота"], c: 0, b: 1 },
+            { t: 's', q: "Какой из этих звуков содержит больше всего высоких частот?", o: ["Шёпот", "Раскат грома", "Глухой удар бочки", "Низкое гудение мотора"], c: 0, b: 1 },
+            { t: 's', q: "Какой инструмент позволяет точно убрать неприятный свист на определённой частоте, не трогая соседние?", o: ["Ревербератор", "Параметрический эквалайзер с узкой полосой (Notch)", "Дилей", "Фленджер"], c: 1, b: 1 },
+            { t: 's', q: "Какая частота основного тона соответствует низкому басовому звуку?", o: ["10 кГц", "1 кГц", "50 Гц", "5000 Гц"], c: 2, b: 1 },
+            { t: 's', q: "Какой эффект создаёт ощущение, что звук вращается, имеет плавающие «гребёнчатые» провалы, но мягче, чем фленджер?", o: ["Хорус", "Фейзер", "Дисторшн", "Компрессор"], c: 1, b: 1 },
+            { t: 's', q: "Для чего в саунд-дизайне применяют дисторшн?", o: ["Для добавления эха", "Для создания агрессивных, искажённых тембров", "Для удаления шума", "Для точной настройки частот"], c: 1, b: 1 },
+            { t: 's', q: "Что из перечисленного является модуляционным эффектом?", o: ["Компрессор", "Фленджер", "Ревербератор", "Эквалайзер"], c: 1, b: 1 },
+            { t: 's', q: "Если нужно сделать звук более «далёким», помимо уменьшения громкости следует:", o: ["Добавить высоких частот и убрать реверберацию", "Убрать высокие частоты и добавить реверберацию", "Применить дисторшн", "Ускорить атаку"], c: 1, b: 1 },
+            { t: 's', q: "Стоячая волна в комнате возникает из-за:", o: ["Эффекта Доплера", "Интерференции прямой и отражённой волн одинаковой частоты", "Применения компрессора", "Случайного шума"], c: 1, b: 1 },
+            { t: 's', q: "Как называется график изменения громкости звука во времени, включающий стадии атаки, спада, поддержки и затухания?", o: ["Спектрограмма", "Огибающая ADSR", "Волновая форма", "Частотная характеристика"], c: 1, b: 1 },
+            { t: 's', q: "Белый шум в спектре выглядит как:", o: ["Ряд равноотстоящих пиков", "Сплошная равномерная полоса от низких до высоких частот", "Один узкий пик", "Широкие «горбы»"], c: 1, b: 1 },
+            { t: 's', q: "Какой эффект чаще всего используется для имитации большого концертного зала?", o: ["Дилей", "Ревербератор", "Фейзер", "Эквалайзер"], c: 1, b: 1 },
+            { t: 's', q: "Если скопировать дорожку вокала, сдвинуть одну копию на 20 мс и немного изменить её высоту, мы получим эффект:", o: ["Компрессии", "Хоруса", "Реверберации", "Эквалайзинга"], c: 1, b: 1 },
+            { t: 's', q: "Какой параметр огибающей ADSR определяет время, за которое звук стихает после отпускания клавиши?", o: ["Attack", "Decay", "Sustain", "Release"], c: 3, b: 1 },
+
+            // --- БЛОК 2 ---
+            { t: 'm', q: "Какие два из перечисленных эффектов относятся к модуляционным?", o: ["Компрессор", "Хорус", "Фленджер", "Ревербератор"], c: [1, 2], b: 2 },
+            { t: 'm', q: "Какие три параметра обычно настраиваются на компрессоре для управления сжатием?", o: ["Threshold (порог)", "Pre-delay (предзадержка)", "Ratio (соотношение)", "Attack (время атаки)", "Modulation depth (глубина модуляции)"], c: [0, 2, 3], b: 2 },
+            { t: 'm', q: "Какие два прибора создают ощущение пространства — помещения или эха?", o: ["Эквалайзер", "Ревербератор", "Дилей", "Дисторшн"], c: [1, 2], b: 2 },
+            { t: 'm', q: "Выберите два утверждения, верно описывающих фильтр низких частот (Low-pass).", o: ["Пропускает низкие частоты, срезает высокие", "Делает звук глухим", "Убирает низкий гул", "Делает звук ярким и резким"], c: [0, 1], b: 2 },
+            { t: 'm', q: "Какие три эффекта основаны на использовании задержки сигнала?", o: ["Хорус", "Дилей", "Фленджер", "Компрессор", "Эквалайзер"], c: [0, 1, 2], b: 2 },
+            { t: 'm', q: "Какие два параметра определяют время нарастания и затухания звука в огибающей ADSR?", o: ["Attack", "Sustain", "Release", "Threshold"], c: [0, 2], b: 2 },
+            { t: 'm', q: "Какие два из перечисленных звуков являются шумовыми и не имеют выраженной высоты тона?", o: ["Свист", "Шёпот", "Звук флейты", "Шум дождя"], c: [1, 3], b: 2 },
+            { t: 'm', q: "Выберите три инструмента, которые относятся к частотной обработке.", o: ["Эквалайзер", "Фильтр высоких частот", "Ревербератор", "Фильтр низких частот", "Дилей"], c: [0, 1, 3], b: 2 },
+            { t: 'm', q: "Какие два эффекта чаще всего используются для утолщения звука, создания впечатления нескольких голосов или инструментов?", o: ["Хорус", "Дисторшн", "Фленджер", "Гейт"], c: [0, 2], b: 2 },
+            { t: 'm', q: "Что из перечисленного помогает сделать звук шагов удалённым и поместить их в гулкий коридор?", o: ["Фильтр низких частот", "Ревербератор", "Уменьшение общей громкости", "Фильтр высоких частот", "Дисторшн"], c: [0, 1, 2], b: 2 },
+            { t: 'm', q: "Какие два утверждения о белом шуме верны?", o: ["Имеет равномерный спектр", "Имеет чёткую высоту тона", "Звучит как шипение", "Содержит только низкие частоты"], c: [0, 2], b: 2 },
+            { t: 'm', q: "Какие три параметра задают временные характеристики звука в огибающей ADSR?", o: ["Attack", "Decay", "Sustain", "Release", "Threshold"], c: [0, 1, 3], b: 2 },
+            { t: 'm', q: "Какие два эффекта обычно используются для создания «космических», «вращающихся» звуков?", o: ["Фейзер", "Компрессор", "Фленджер", "Эквалайзер"], c: [0, 2], b: 2 },
+            { t: 'm', q: "Какие два типа обработки изменяют динамический диапазон сигнала?", o: ["Компрессор", "Экспандер", "Хорус", "Ревербератор"], c: [0, 1], b: 2 },
+            { t: 'm', q: "Какие три действия обычно выполняют при создании звука лазерного выстрела?", o: ["Используют короткий щелчок или шумовой импульс", "Применяют фильтр высоких частот для яркости", "Добавляют дилей для металлического оттенка", "Добавляют длинную реверберацию без задержек", "Усиливают низкие частоты для мощности"], c: [0, 1, 2], b: 2 },
+            { t: 'm', q: "Какие два утверждения о фленджере верны?", o: ["Создаёт «реактивный» свистящий звук", "Использует очень короткую задержку с обратной связью", "Делает звук более громким", "Это разновидность компрессора"], c: [0, 1], b: 2 },
+            { t: 'm', q: "Выберите два свойства, характерных для реверберации в большом помещении.", o: ["Короткое время затухания", "Длинный диффузный хвост", "Чёткие отдельные повторы", "Создаёт ощущение объёма и пространства"], c: [1, 3], b: 2 },
+            { t: 'm', q: "Какие три из перечисленных приёмов относятся к пространственной обработке?", o: ["Ревербератор", "Дилей", "Панорамирование", "Компрессор", "Эквалайзер"], c: [0, 1, 2], b: 2 },
+            { t: 'm', q: "Для превращения обычного голоса в «робота» можно использовать:", o: ["Кольцевую модуляцию", "Формантный сдвиг", "Ревербератор", "Компрессор"], c: [0, 1], b: 2 },
+            { t: 'm', q: "Какие два параметра дилея определяют ритм и количество повторений?", o: ["Время задержки (Delay Time)", "Feedback (обратная связь)", "Threshold", "Ratio"], c: [0, 1], b: 2 },
+
+            // --- БЛОК 3 ---
+            { t: 'd', q: "Соотнесите: Тип обработки — пример устройства/эффекта.", l: ["Динамическая обработка", "Частотная обработка", "Пространственная обработка", "Модуляционная обработка"], r: ["Ревербератор", "Хорус", "Компрессор", "Эквалайзер"], c: [2, 3, 0, 1], b: 3 },
+            { t: 'd', q: "Соотнесите: Параметр огибающей ADSR — его описание.", l: ["Attack", "Decay", "Sustain", "Release"], r: ["Время затухания после отпускания", "Уровень громкости при нажатой клавише", "Время нарастания громкости до пика", "Время спада от пика до уровня поддержки"], c: [2, 3, 1, 0], b: 3 },
+            { t: 'd', q: "Соотнесите: Термин — его определение.", l: ["Основной тон", "Гармоники", "Белый шум", "Форманты"], r: ["Случайный сигнал с равномерным спектром", "Самая низкая частота сложного звука", "Усиленные области частот (гласные)", "Частоты, кратные основному тону"], c: [1, 3, 0, 2], b: 3 },
+            { t: 'd', q: "Соотнесите: Эффект — характерный результат.", l: ["Дилей", "Ревербератор", "Фленджер", "Дисторшн"], r: ["Длинный затухающий хвост, ощущение зала", "Хриплое, агрессивное искажение", "«Реактивный» свист", "Чёткие повторяющиеся эхо-сигналы"], c: [3, 0, 2, 1], b: 3 },
+            { t: 'd', q: "Соотнесите: Тип фильтра — его действие на звук.", l: ["Low-pass (НЧ)", "High-pass (ВЧ)", "Band-pass (полосовой)", "Notch (режекторный)"], r: ["Вырезает узкую полосу частот", "Пропускает только средние частоты", "Срезает низкие, пропускает высокие", "Срезает высокие, пропускает низкие"], c: [3, 2, 1, 0], b: 3 },
+            { t: 'd', q: "Соотнесите: Задача саунд-дизайна — инструмент.", l: ["Сделать голос глухим", "Добавить металлический оттенок", "Создать ощущение большого помещения", "Выровнять перепады громкости"], r: ["Короткий дилей с обратной связью", "Ревербератор", "Компрессор", "Фильтр низких частот"], c: [3, 0, 1, 2], b: 3 },
+            { t: 'd', q: "Соотнесите: Графический образ спектра — тип звука.", l: ["Один узкий пик", "Ряд равноотстоящих пиков", "Сплошная равномерная полоса", "Несколько широких «горбов»"], r: ["Белый шум", "Звук с формантами (гласная)", "Чистый тон (синусоида)", "Музыкальный звук с гармониками"], c: [2, 3, 0, 1], b: 3 },
+            { t: 'd', q: "Соотнесите: Вид обработки — её основное назначение.", l: ["Компрессор", "Эквалайзер", "Гейт (шумоподавитель)", "Лимитер"], r: ["Не даёт превысить заданный уровень", "Отсекает слабый шум в паузах", "Корректирует частотный баланс", "Сужает динамический диапазон"], c: [3, 2, 1, 0], b: 3 },
+            { t: 'd', q: "Соотнесите: Этап создания звука выстрела — функция.", l: ["Исходный материал", "Огибающая (Attack)", "Эквалайзер (подъём ВЧ)", "Ревербератор"], r: ["Добавляет пространственный хвост", "Короткий щелчок/импульс", "Делает звук резким, ярким", "Обеспечивает мгновенное нарастание"], c: [1, 3, 2, 0], b: 3 },
+            { t: 'd', q: "Соотнесите: Параметр компрессора — его значение.", l: ["Threshold", "Ratio", "Attack", "Release"], r: ["Время восстановления", "Степень сжатия", "Время срабатывания", "Уровень, выше которого сжатие"], c: [3, 1, 2, 0], b: 3 },
+            { t: 'd', q: "Соотнесите: Понятие — связанное с ним явление.", l: ["Эффект Доплера", "Фазовая интерференция", "Стоячая волна", "Реверберация"], r: ["Гашение/усиление при сложении волн", "Отражения, создающие пространство", "Изменение высоты при движении", "Резонанс в комнате"], c: [2, 0, 3, 1], b: 3 },
+            { t: 'd', q: "Соотнесите: Устройство — тип обработки.", l: ["Сатуратор", "Фейзер", "Экспандер", "Питч-шифтер"], r: ["Динамическая", "Модуляционная", "Изменение высоты", "Искажение"], c: [3, 1, 0, 2], b: 3 },
+            { t: 'd', q: "Соотнесите: Пример звука — его спектральные особенности.", l: ["Шипение", "Скрипичная нота", "Гласная «А»", "Удар барабана"], r: ["Преобладание НЧ", "Равномерный спектр", "Основной тон и гармоники", "Формантные максимумы"], c: [1, 2, 3, 0], b: 3 },
+            { t: 'd', q: "Соотнесите: Творческая цель — подходящий тип обработки.", l: ["Превратить голос в демонический", "Сделать запись тёплой", "Поместить инструмент в комнату с кафелем", "Создать плывущий звук"], r: ["Сатурация", "Яркая, короткая реверберация", "Питч-шифтинг вниз", "Хорус/фленджер"], c: [2, 0, 1, 3], b: 3 },
+            { t: 'd', q: "Соотнесите: Элемент цепочки для голоса робота — его роль.", l: ["Кольцевая модуляция", "Дисторшн", "Эквалайзер (подъём 2–5 кГц)", "Компрессор"], r: ["Металлический призвук", "Резкость и цифровой характер", "Делает неузнаваемым", "Выравнивает громкость"], c: [2, 0, 1, 3], b: 3 },
+            { t: 'd', q: "Соотнесите: Частотный диапазон — восприятие на слух.", l: ["20–200 Гц", "200–2000 Гц", "2000–8000 Гц", "Выше 8000 Гц"], r: ["Воздух, шипящие", "Разборчивость, основные ноты", "Глубокий бас", "Присутствие, чёткость"], c: [2, 1, 3, 0], b: 3 },
+            { t: 'd', q: "Соотнесите: Проблема — средство исправления.", l: ["Низкочастотный гул", "Резкие пики на конкретной частоте", "Слишком большая разница между тихим и громким", "Голос звучит плоско"], r: ["Компрессор", "Ревербератор или дилей", "Фильтр высоких частот", "Узкополосный эквалайзер (Notch)"], c: [2, 3, 0, 1], b: 3 },
+            { t: 'd', q: "Соотнесите: Термин пространственной обработки — значение.", l: ["Pre-delay", "Early reflections", "Reverb tail", "Diffusion"], r: ["Слитное затухание", "Время между прямым звуком и отражениями", "Степень разбросанности", "Первые чёткие отражения"], c: [1, 3, 0, 2], b: 3 },
+            { t: 'd', q: "Соотнесите: Вид шума — его характер.", l: ["Белый шум", "Розовый шум", "Коричневый шум", "Синий шум"], r: ["Энергия падает на 3 дБ/октава", "Равномерная энергия на всех частотах", "Подъём ВЧ", "Сильный спад ВЧ, гул"], c: [1, 0, 3, 2], b: 3 },
+            { t: 'd', q: "Соотнесите: Действие в DAW — результат.", l: ["Изменить огибающую (fade in)", "Применить Reverb", "Автоматизировать панораму", "Увеличить темп"], r: ["Звук движется слева направо", "Звук появляется плавно", "Звук ускоряется", "Звук помещается в пространство"], c: [1, 3, 0, 2], b: 3 },
+
+            // --- БЛОК 4 ---
+            { t: 's', q: "Какую цепочку выбрать для звука гигантского шага робота — мощного, тяжёлого, с металлическим лязгом?", o: ["Шаг → EQ (срез верхов) → Ревербератор", "Сэмпл удара → Питч вниз → Дисторшн → Короткий Ревербератор", "Белый шум → Фильтр НЧ → Дилей", "Синусоида 50 Гц → Компрессор → Хорус"], c: 1, b: 4 },
+            { t: 's', q: "Нужно превратить звук обычного дождя в звук дождя по металлической крыше. Какой эффект добавите?", o: ["Дилей с большим временем", "Ревербератор типа «Hall»", "Ревербератор с коротким временем и металлическим оттенком (Plate)", "Фленджер"], c: 2, b: 4 },
+            { t: 's', q: "Имеется запись голоса в шумной комнате. Какой инструмент автоматически уберёт фоновый шум в паузах?", o: ["Компрессор", "Гейт (Noise Gate)", "Ревербератор", "Эквалайзер"], c: 1, b: 4 },
+            { t: 's', q: "Как обработать звук мотора, чтобы он реалистично проезжал мимо (менялся тембр)?", o: ["Постоянный фильтр НЧ", "Автоматизация полосового фильтра с движущейся частотой среза", "Фленджер", "Компрессор с медленной атакой"], c: 1, b: 4 },
+            { t: 's', q: "Вы хотите создать звук «телепортации» — быстрый, свистящий, затухающий. Лучшая цепочка:", o: ["Белый шум → Фильтр НЧ → Длинная реверберация", "Синусоида с быстрым падением частоты → Дилей с коротким временем → Ревербератор", "Голос → Компрессор → Эквалайзер", "Ударный сэмпл → Дисторшн → Хорус"], c: 1, b: 4 },
+            { t: 's', q: "Как из хлопка сделать звук выстрела?", o: ["Хлопок → Ревербератор → Фильтр НЧ", "Хлопок → Компрессор (быстрая атака) → EQ (подъём ВЧ и НЧ) → Короткий Ревербератор", "Хлопок → Дилей → Фейзер", "Хлопок → Гейт → Хорус"], c: 1, b: 4 },
+            { t: 's', q: "Нужно подчеркнуть разборчивость голоса в миксе, не увеличивая общий уровень. Что использовать?", o: ["Ревербератор", "Эквалайзер (подъём в области 2–5 кГц)", "Дилей", "Фленджер"], c: 1, b: 4 },
+            { t: 's', q: "В записи акустической гитары есть резонирующий гул на 120 Гц. Лучшее решение:", o: ["Фильтр ВЧ с крутым срезом на 100 Гц", "Параметрический эквалайзер с узкой полосой (Notch) на 120 Гц и ослаблением", "Компрессор", "Ревербератор"], c: 1, b: 4 },
+            { t: 's', q: "Нужен продолжительный «волшебный» фон для фантастического леса без чёткой высоты. Что берём за основу?", o: ["Зацикленная нота скрипки", "Белый шум с медленно движущимся фильтром и длинной реверберацией", "Короткий щелчок с дилеем", "Глухой удар бочки с компрессором"], c: 1, b: 4 },
+            { t: 's', q: "Как превратить монофонический синтезаторный звук в широкую стереокартину с движением?", o: ["Моно ревербератор", "Стерео хорус или авто-паннер", "Компрессор", "Эквалайзер"], c: 1, b: 4 },
+            { t: 's', q: "При записи интервью голос ведущего очень неровный: то тихо, то громко. Какой прибор поставить первым?", o: ["Компрессор", "Дилей", "Фленджер", "Эквалайзер"], c: 0, b: 4 },
+            { t: 's', q: "Как создать эффект «старого радио» для голоса?", o: ["Дилей + Хорус", "Полосовой фильтр (Band-pass) + лёгкая сатурация", "Ревербератор + Компрессор", "Питч-шифтинг вверх"], c: 1, b: 4 },
+            { t: 's', q: "Нужно синхронизировать эхо с ритмом песни (120 BPM). Какой параметр дилея настраивается первым?", o: ["Feedback", "Delay Time (время задержки, синхронизированное по нотам)", "Dry/Wet", "Модуляция"], c: 1, b: 4 },
+            { t: 's', q: "Что произойдёт, если на компрессоре установить очень быструю атаку и большое Ratio?", o: ["Звук станет более прозрачным", "Звук потеряет атаку, станет «раздавленным»", "Появится эхо", "Увеличится реверберация"], c: 1, b: 4 },
+            { t: 's', q: "Персонаж находится в тесной камере. Какой тип реверберации выбрать?", o: ["Большой зал (Hall) с долгим хвостом", "Маленькая комната (Small Room) с коротким временем затухания", "Пластина (Plate) с ярким металлом", "Пружинный (Spring) ревербератор"], c: 1, b: 4 },
+            { t: 's', q: "Как превратить нейтральный удар в «магическое заклинание» с искрящимся хвостом?", o: ["Удар → Дисторшн → Гейт", "Удар → Ревербератор типа «Shimmer» (с питч-шифтингом вверх в хвосте)", "Удар → Фильтр НЧ → Компрессор", "Удар → Дилей с долгим временем без обратной связи"], c: 1, b: 4 },
+            { t: 's', q: "Какой параметр компрессора определяет, как быстро он отпустит сигнал после падения уровня ниже порога?", o: ["Attack", "Release", "Threshold", "Ratio"], c: 1, b: 4 },
+            { t: 's', q: "Хотите добавить «теплоты» и мягкого насыщения цифровой записи. Какой плагин взять?", o: ["Сатуратор", "Гейт", "Питч-корректор", "Ревербератор"], c: 0, b: 4 },
+            { t: 's', q: "Звук выстрела должен дополнительно передавать ощущение ударной волны, бьющей в грудь. Что сделать?", o: ["Добавить отдельный суб-басовый слой (низкочастотный удар) под основной звук", "Убрать все низкие частоты", "Применить фленджер", "Увеличить время реверберации до 10 секунд"], c: 0, b: 4 },
+            { t: 's', q: "Нужно создать непрерывно меняющийся ветер. Ваш выбор:", o: ["Петля белого шума → медленно движущийся полосовой фильтр (LFO) + небольшая реверберация", "Запись флейты → дисторшн", "Сэмпл грома → компрессор", "Синусоида 100 Гц → хорус"], c: 0, b: 4 }
+        ];
+
+        // Элементы UI
+        const screens = {
+            start: document.getElementById('start-screen'),
+            quiz: document.getElementById('quiz-screen'),
+            result: document.getElementById('result-screen')
+        };
+        const els = {
+            fio: document.getElementById('student-fio'),
+            fioErr: document.getElementById('fio-error'),
+            startBtn: document.getElementById('start-btn'),
+            qNum: document.getElementById('current-q-num'),
+            qText: document.getElementById('question-text'),
+            qHint: document.getElementById('question-hint'),
+            opts: document.getElementById('options-container'),
+            nextBtn: document.getElementById('next-btn'),
+            nextTxt: document.getElementById('next-btn-text'),
+            progBar: document.getElementById('progress-bar'),
+            blockInd: document.getElementById('block-indicator'),
+            score: document.getElementById('final-score'),
+            percent: document.getElementById('percentage-count'),
+            msg: document.getElementById('result-message'),
+            sName: document.getElementById('display-student-name'),
+            emailBtn: document.getElementById('send-email-btn'),
+            emailStat: document.getElementById('email-status'),
+            restartBtn: document.getElementById('restart-btn')
+        };
+
+        let currentQuestion = 0;
+        let score = 0; // Максимум 150 (30 + 20 + 20*4 + 20)
+        let userAnswers = [];
+        let currentSelection = null;
+        let studentName = "";
+
+        // Старт
+        els.startBtn.addEventListener('click', () => {
+            const val = els.fio.value.trim();
+            if (val.length < 2) {
+                els.fioErr.classList.remove('hidden');
+                els.fio.classList.add('border-rose-500');
+            } else {
+                studentName = val;
+                screens.start.classList.add('hidden');
+                screens.quiz.classList.remove('hidden');
+                renderQuestion();
+            }
+        });
+
+        els.fio.addEventListener('input', () => {
+            els.fioErr.classList.add('hidden');
+            els.fio.classList.remove('border-rose-500');
+        });
+
+        function updateNextBtn(enabled) {
+            if (enabled) {
+                els.nextBtn.disabled = false;
+                els.nextBtn.classList.replace('bg-slate-700', 'bg-cyan-600');
+                els.nextBtn.classList.replace('text-slate-400', 'text-white');
+                els.nextBtn.classList.add('hover:bg-cyan-500', 'shadow-lg', 'shadow-cyan-500/20');
+            } else {
+                els.nextBtn.disabled = true;
+                els.nextBtn.classList.replace('bg-cyan-600', 'bg-slate-700');
+                els.nextBtn.classList.replace('text-white', 'text-slate-400');
+                els.nextBtn.classList.remove('hover:bg-cyan-500', 'shadow-lg', 'shadow-cyan-500/20');
+            }
+        }
+
+        function arraysEqual(a, b) {
+            if (a.length !== b.length) return false;
+            let sa = [...a].sort(), sb = [...b].sort();
+            return sa.every((val, index) => val === sb[index]);
+        }
+
+        function renderQuestion() {
+            const q = quizData[currentQuestion];
+            currentSelection = q.t === 'm' || q.t === 'd' ? [] : null;
+            
+            els.qNum.textContent = currentQuestion + 1;
+            els.progBar.style.width = `${((currentQuestion) / quizData.length) * 100}%`;
+            els.blockInd.textContent = `БЛОК ${q.b}`;
+            els.qText.textContent = q.q;
+            
+            els.opts.innerHTML = '';
+            updateNextBtn(false);
+
+            if (currentQuestion === quizData.length - 1) {
+                els.nextTxt.textContent = 'Завершить экзамен';
+            }
+
+            // Отрисовка в зависимости от типа
+            if (q.t === 's') {
+                els.qHint.textContent = "(Выберите один правильный вариант)";
+                q.o.forEach((opt, idx) => {
+                    const btn = document.createElement('button');
+                    btn.className = 'option-btn w-full text-left p-4 rounded-xl text-slate-300 glass-panel flex items-center';
+                    btn.innerHTML = `<div class="w-5 h-5 rounded-full border border-slate-500 mr-4 flex-shrink-0 flex items-center justify-center"><div class="w-2.5 h-2.5 rounded-full bg-cyan-400 opacity-0 transition-opacity"></div></div><span>${opt}</span>`;
+                    
+                    btn.onclick = () => {
+                        document.querySelectorAll('.option-btn').forEach(b => {
+                            b.classList.remove('selected', 'text-white');
+                            b.querySelector('.bg-cyan-400').classList.add('opacity-0');
+                        });
+                        btn.classList.add('selected', 'text-white');
+                        btn.querySelector('.bg-cyan-400').classList.remove('opacity-0');
+                        currentSelection = idx;
+                        updateNextBtn(true);
+                    };
+                    els.opts.appendChild(btn);
+                });
+            } 
+            else if (q.t === 'm') {
+                els.qHint.textContent = `(Выберите ${q.c.length} правильных варианта)`;
+                q.o.forEach((opt, idx) => {
+                    const btn = document.createElement('button');
+                    btn.className = 'option-btn w-full text-left p-4 rounded-xl text-slate-300 glass-panel flex items-center';
+                    btn.innerHTML = `<div class="w-5 h-5 rounded border border-slate-500 mr-4 flex-shrink-0 flex items-center justify-center"><svg class="w-3.5 h-3.5 text-cyan-400 opacity-0 transition-opacity" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg></div><span>${opt}</span>`;
+                    
+                    btn.onclick = () => {
+                        const isSel = btn.classList.contains('selected');
+                        if (isSel) {
+                            btn.classList.remove('selected', 'text-white');
+                            btn.querySelector('svg').classList.add('opacity-0');
+                            currentSelection = currentSelection.filter(i => i !== idx);
+                        } else {
+                            btn.classList.add('selected', 'text-white');
+                            btn.querySelector('svg').classList.remove('opacity-0');
+                            currentSelection.push(idx);
+                        }
+                        updateNextBtn(currentSelection.length > 0);
+                    };
+                    els.opts.appendChild(btn);
+                });
+            }
+            else if (q.t === 'd') {
+                els.qHint.textContent = "(Установите соответствие для каждого пункта)";
+                q.l.forEach((leftItem, idx) => {
+                    const wrap = document.createElement('div');
+                    wrap.className = 'glass-panel p-4 rounded-xl flex flex-col md:flex-row md:items-center justify-between gap-3';
+                    
+                    const lbl = document.createElement('div');
+                    lbl.className = 'text-slate-200 font-medium md:w-1/2';
+                    lbl.textContent = leftItem;
+                    
+                    const sel = document.createElement('select');
+                    sel.className = 'custom-select bg-slate-900/80 border border-slate-600 text-slate-300 rounded-lg p-3 md:w-1/2 focus:outline-none focus:border-cyan-400';
+                    sel.innerHTML = `<option value="" disabled selected>Выберите пару...</option>` + 
+                                    q.r.map((rItem, rIdx) => `<option value="${rIdx}">${rItem}</option>`).join('');
+                    
+                    sel.onchange = () => {
+                        currentSelection[idx] = parseInt(sel.value);
+                        // Проверяем, все ли 4 выбраны
+                        const allSelected = Array.from(els.opts.querySelectorAll('select')).every(s => s.value !== "");
+                        updateNextBtn(allSelected);
+                    };
+
+                    wrap.appendChild(lbl);
+                    wrap.appendChild(sel);
+                    els.opts.appendChild(wrap);
+                });
+            }
+        }
+
+        els.nextBtn.addEventListener('click', () => {
+            const q = quizData[currentQuestion];
+            
+            // Подсчет баллов
+            if (q.t === 's') {
+                if (currentSelection === q.c) score++;
+            } else if (q.t === 'm') {
+                if (arraysEqual(currentSelection, q.c)) score++;
+            } else if (q.t === 'd') {
+                // +1 балл за каждую правильную пару
+                for(let i=0; i<4; i++) {
+                    if (currentSelection[i] === q.c[i]) score++;
+                }
+            }
+
+            userAnswers.push(currentSelection);
+            
+            currentQuestion++;
+            if (currentQuestion < quizData.length) {
+                renderQuestion();
+            } else {
+                showResults();
+            }
+        });
+
+        function showResults() {
+            screens.quiz.classList.add('hidden');
+            screens.result.classList.remove('hidden');
+            
+            const maxScore = 150; // 30 + 20 + 80 + 20
+            const perc = Math.round((score / maxScore) * 100);
+            
+            els.score.textContent = score;
+            els.percent.textContent = `${perc}%`;
+            els.sName.textContent = studentName;
+            
+            if (perc >= 90) {
+                els.msg.innerHTML = "Выдающийся результат! Вы настоящий <span class='text-cyan-400'>Senior Sound Designer</span>.";
+            } else if (perc >= 70) {
+                els.msg.innerHTML = "Отличная работа! У вас крепкая база <span class='text-blue-400'>Middle</span> специалиста.";
+            } else if (perc >= 50) {
+                els.msg.innerHTML = "Неплохо, но есть пробелы в теории. Уровень <span class='text-slate-300'>Junior</span>.";
+            } else {
+                els.msg.innerHTML = "Тест не пройден. Рекомендуем <span class='text-rose-400'>повторить теорию</span> и попробовать снова.";
+            }
+
+            // Сброс кнопки email
+            els.emailBtn.disabled = false;
+            els.emailBtn.textContent = 'Отправить отчет на flaytukey@gmail.com';
+            els.emailStat.classList.add('hidden');
+        }
+
+        els.emailBtn.addEventListener('click', async () => {
+            els.emailBtn.disabled = true;
+            els.emailStat.classList.remove('hidden');
+            els.emailStat.textContent = 'Формирование отчета и отправка...';
+            els.emailStat.className = 'text-sm mt-4 text-cyan-400 block text-center';
+
+            let details = `Студент: ${studentName}\nИтоговый балл: ${score} из 150 (${Math.round((score/150)*100)}%)\n\n--- Детализация ответов ---\n\n`;
+            
+            quizData.forEach((q, i) => {
+                const ans = userAnswers[i];
+                details += `В${i+1} [Блок ${q.b}]: ${q.q}\n`;
+                
+                if (q.t === 's') {
+                    const txt = ans !== null ? q.o[ans] : "Нет ответа";
+                    details += `Ответ: ${txt} ${ans === q.c ? "✅" : `❌ (Правильно: ${q.o[q.c]})`}\n`;
+                } 
+                else if (q.t === 'm') {
+                    const txt = ans && ans.length ? ans.map(idx => q.o[idx]).join(' | ') : "Нет ответа";
+                    const isCorrect = ans && arraysEqual(ans, q.c);
+                    details += `Ответы: ${txt} ${isCorrect ? "✅" : "❌"}\n`;
+                }
+                else if (q.t === 'd') {
+                    let matchScore = 0;
+                    details += "Ответы на соответствия:\n";
+                    for(let j=0; j<4; j++) {
+                        const userR = ans && ans[j] !== undefined ? q.r[ans[j]] : "Пусто";
+                        const isC = ans && ans[j] === q.c[j];
+                        if(isC) matchScore++;
+                        details += `  ${q.l[j]} -> ${userR} ${isC ? "✅" : `❌ (Надо: ${q.r[q.c[j]]})`}\n`;
+                    }
+                    details += `(Баллов за вопрос: ${matchScore}/4)\n`;
+                }
+                details += `\n`;
+            });
+
+            try {
+                const response = await fetch("https://formsubmit.co/ajax/flaytukey@gmail.com", {
+                    method: "POST",
+                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                    body: JSON.stringify({
+                        _subject: `Экзамен (Звук): ${studentName} — ${score}/150`,
+                        Студент: studentName,
+                        Балл: `${score}/150`,
+                        Отчет: details,
+                        _template: "box"
+                    })
+                });
+
+                if (response.ok) {
+                    els.emailStat.textContent = '✅ Отчет успешно отправлен!';
+                    els.emailStat.className = 'text-sm mt-4 text-emerald-400 block text-center font-medium';
+                    els.emailBtn.textContent = 'Успешно отправлено';
+                    els.emailBtn.classList.replace('from-blue-600', 'from-emerald-600');
+                    els.emailBtn.classList.replace('to-indigo-600', 'to-emerald-500');
+                } else throw new Error('Сервер');
+            } catch (error) {
+                els.emailStat.textContent = '❌ Ошибка сети. Отключите AdBlock или VPN и попробуйте снова.';
+                els.emailStat.className = 'text-sm mt-4 text-rose-400 block text-center';
+                els.emailBtn.disabled = false;
+            }
+        });
+
+        els.restartBtn.addEventListener('click', () => {
+            currentQuestion = 0;
+            score = 0;
+            userAnswers = [];
+            screens.result.classList.add('hidden');
+            screens.start.classList.remove('hidden');
+            els.fio.value = '';
+        });
+    </script>
+</body>
+</html>
